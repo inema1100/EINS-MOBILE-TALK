@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messenger Archive — Matthias Voss</title>
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#202a33;--muted:#71808d;--line:#e3e8ed;--accent:#3b4d5e;--accent2:#dce5ec;--bubble:#f0f3f6;--mine:#e2ebf1;--shadow:0 8px 28px rgba(29,43,55,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+header{background:var(--accent);color:#fff;padding:24px max(20px,calc((100vw - 1120px)/2));}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:750;letter-spacing:.12em;font-size:14px}.sub{color:#d5e0e8;font-size:12px;margin-top:5px}
+main{max-width:1120px;margin:24px auto;padding:0 18px 56px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.search{flex:1;min-width:210px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;background:#fff}
+button,.filelabel{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:10px 13px;font:inherit;cursor:pointer}
+button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 14px}.tabs button{white-space:nowrap}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+aside,.content{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+aside{padding:16px;position:sticky;top:14px}.aside-title{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#f5f7f9;border-radius:10px;padding:10px}.stat b{display:block;font-size:18px}.stat span{font-size:11px;color:var(--muted)}
+.content{padding:22px;min-height:420px}.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}.section-head h1{font-size:21px;margin:0}.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.day{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}.day summary{padding:13px 15px;background:#f8fafb;cursor:pointer;font-weight:700;list-style:none}.day summary::-webkit-details-marker{display:none}.day summary:after{content:"＋";float:right;color:var(--muted)}.day[open] summary:after{content:"−"}
+.messages{padding:12px;display:flex;flex-direction:column;gap:9px}.msg{max-width:88%;padding:10px 12px;border-radius:13px;background:var(--bubble);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.msg.mine{background:var(--mine);align-self:flex-end}.meta{font-size:11px;color:var(--muted);margin-bottom:4px}.body{line-height:1.55;font-size:14px}.translation{display:block;color:#53616d;margin-top:5px;padding-top:5px;border-top:1px solid rgba(70,90,110,.14);font-size:13px}.translation.hidden{display:none}
+.rawline{padding:10px 12px;border-bottom:1px solid var(--line);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.rawline:last-child{border-bottom:0}.profilegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.profileitem{background:#f7f9fa;border:1px solid var(--line);border-radius:12px;padding:12px}.profileitem strong{display:block;font-size:13px;margin-bottom:5px}.profileitem span{font-size:13px;line-height:1.5;white-space:pre-wrap}
+.empty{padding:40px 15px;text-align:center;color:var(--muted)}.hidden-by-search{display:none!important}.notice{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6}.loaderror{background:#fff5e9;border:1px solid #f1d7b7;padding:14px;border-radius:12px;line-height:1.6}
+@media(max-width:720px){main{margin:14px auto;padding:0 12px 36px}.layout{grid-template-columns:1fr}aside{position:static}.stats{grid-template-columns:repeat(4,1fr)}.stat{padding:8px 6px}.stat b{font-size:15px}.content{padding:15px}.msg{max-width:96%}.profilegrid{grid-template-columns:1fr}.section-head h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="topline"><div><div class="brand">MATTHIAS VOSS</div><div class="sub">MESSENGER ARCHIVE · PRIVATE RECORDS</div></div><div style="font-size:12px;color:#d5e0e8">ARCHIVE</div></div></header>
+<main>
+  <div class="toolbar">
+    <input id="search" class="search" type="search" placeholder="대화·인물·알림 내용 검색…" aria-label="내용 검색">
+    <button id="translationBtn" class="active" type="button">번역 표시</button>
+    <button id="expandBtn" type="button">날짜 모두 펼치기</button>
+    <label class="filelabel" for="fileInput">JSON 파일 선택</label><input id="fileInput" type="file" accept=".json,application/json" hidden>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="layout">
+    <aside><p class="aside-title">ARCHIVE INDEX</p><div class="stats">
+      <div class="stat"><b id="sectionCount">—</b><span>분류</span></div>
+      <div class="stat"><b id="roomCount">—</b><span>대화방</span></div>
+      <div class="stat"><b id="dateCount">—</b><span>날짜</span></div>
+      <div class="stat"><b id="recordCount">—</b><span>기록</span></div>
+    </div><p class="notice">원본 JSON의 내용을 수정하지 않고 읽어 표시합니다. 화면 구성과 검색은 이 뷰어에서만 적용됩니다.</p></aside>
+    <section class="content" id="content"><div class="empty">JSON 데이터를 불러오는 중…</div></section>
+  </div>
+</main>
+<script>
+const FILE_NAME = "unread-one-20261201-0058.json";
+const labels = {profile:"프로필",us:"사미르",people:"인물",work:"업무",alert:"알림"};
+let archive=null, current="profile", translations=true, expandAll=false;
+const $=s=>document.querySelector(s);
+function cleanBlock(s){return String(s??"").replace(/^```(?:text)?\s*\n?/,"").replace(/\n?```\s*$/,"");}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function splitTranslation(s){
+  // Preserve source wording; treat a final parenthetical Korean phrase as its translation.
+  const m=s.match(/^(.*?)(\s*\(([^()]*(?:[가-힣][^()]*)?)\))$/);
+  if(m && /[가-힣]/.test(m[3])) return {original:m[1],translation:m[3]};
+  return {original:s,translation:""};
+}
+function getLines(key){return cleanBlock(archive.raw?.[key]||"").split(/\r?\n/).filter(x=>x.trim());}
+function parseRecords(key){
+  const lines=getLines(key), groups=[]; let room="기록", day="기타", currentGroup=null;
+  for(const line of lines){
+    if(line.startsWith("#방:")||line.startsWith("#알림:")){room=line.replace(/^#(?:방|알림):\s*/,"");day="기타";currentGroup=null;continue;}
+    if(/^@\d{2}\.\d{2}/.test(line)){day=line.slice(1);currentGroup=groups.find(g=>g.room===room&&g.day===day);if(!currentGroup){currentGroup={room,day,items:[]};groups.push(currentGroup);}continue;}
+    if(!currentGroup){currentGroup={room,day,items:[]};groups.push(currentGroup);}
+    currentGroup.items.push(line);
+  }
+  return groups;
+}
+function messageMarkup(line){
+  const m=line.match(/^(\d{2}:\d{2})\s+([^:]+):\s?(.*)$/);
+  if(!m) return `<div class="rawline">${esc(line)}</div>`;
+  const [,time,speaker,text]=m, mine=/마티아스|Matthias|Voss/i.test(speaker);
+  const parts=splitTranslation(text);
+  return `<article class="msg ${mine?"mine":""}" data-search="${esc(line.toLowerCase())}"><div class="meta">${esc(time)} · ${esc(speaker)}</div><div class="body">${esc(parts.original)}${parts.translation?`<span class="translation ${translations?"":"hidden"}">${esc(parts.translation)}</span>`:""}</div></article>`;
+}
+function profileMarkup(){
+  const lines=getLines("profile"), items=lines.filter(x=>!x.startsWith("#"));
+  return `<div class="profilegrid">${items.map((line,i)=>{const p=line.split(" · ");return `<div class="profileitem" data-search="${esc(line.toLowerCase())}"><strong>${esc(p.shift()||"정보")}</strong><span>${esc(p.join(" · ")||line)}</span></div>`}).join("")}</div>`;
+}
+function render(){
+  if(!archive)return;
+  const keys=Object.keys(archive.raw||{}); $("#tabs").innerHTML=keys.map(k=>`<button type="button" data-tab="${esc(k)}" class="${k===current?"active":""}">${esc(labels[k]||k)}</button>`).join("");
+  $("#sectionCount").textContent=keys.length;
+  const groups=current==="profile"?[]:parseRecords(current);
+  $("#roomCount").textContent=current==="profile"?"—":new Set(groups.map(g=>g.room)).size;
+  $("#dateCount").textContent=current==="profile"?"—":new Set(groups.map(g=>g.day)).size;
+  $("#recordCount").textContent=current==="profile"?getLines("profile").length:groups.reduce((n,g)=>n+g.items.length,0);
+  const title=labels[current]||current;
+  let body="";
+  if(current==="profile") body=profileMarkup();
+  else if(!groups.length) body='<div class="empty">표시할 기록이 없습니다.</div>';
+  else {
+    let previousRoom="";
+    body=groups.map((g,i)=>{
+      const roomTitle=g.room!==previousRoom?`<h2 style="font-size:14px;margin:18px 0 8px;color:var(--accent)">${esc(g.room)}</h2>`:"";
+      previousRoom=g.room;
+      const msgs=g.items.map(messageMarkup).join("");
+      return `${roomTitle}<details class="day" ${expandAll?"open":""}><summary>${esc(g.day)} <span style="font-weight:400;color:var(--muted);font-size:12px">· ${g.items.length}개 기록</span></summary><div class="messages">${msgs}</div></details>`;
+    }).join("");
+  }
+  $("#content").innerHTML=`<div class="section-head"><div><h1>${esc(title)}</h1><div class="hint">원본 데이터 기반 · ${current==="profile"?"프로필 정보":groups.length+"개 날짜/기록 그룹"}</div></div></div>${body||'<div class="empty">내용이 없습니다.</div>'}`;
+  applySearch();
+}
+function applySearch(){
+  const q=$("#search").value.trim().toLowerCase();
+  document.querySelectorAll("#content [data-search]").forEach(el=>el.classList.toggle("hidden-by-search",!!q&&!el.dataset.search.includes(q)));
+  document.querySelectorAll("#content .day").forEach(el=>{
+    const visible=[...el.querySelectorAll(".msg:not(.hidden-by-search),.rawline:not(.hidden-by-search)")].length;
+    if(q) el.classList.toggle("hidden-by-search",visible===0);
+    else el.classList.remove("hidden-by-search");
+  });
+  document.querySelectorAll("#content .profileitem").forEach(el=>{});
+}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){current=b.dataset.tab;render();}});
+$("#search").addEventListener("input",applySearch);
+$("#translationBtn").addEventListener("click",()=>{translations=!translations;$("#translationBtn").classList.toggle("active",translations);$("#translationBtn").textContent=translations?"번역 표시":"번역 숨김";document.querySelectorAll(".translation").forEach(el=>el.classList.toggle("hidden",!translations));});
+$("#expandBtn").addEventListener("click",()=>{expandAll=!expandAll;document.querySelectorAll(".day").forEach(el=>el.open=expandAll);$("#expandBtn").textContent=expandAll?"날짜 모두 접기":"날짜 모두 펼치기";});
+async function loadFile(file){
+ try{const obj=JSON.parse(await file.text());if(!obj.raw)throw new Error("JSON 안에 raw 데이터가 없습니다.");archive=obj;render();}
+ catch(e){$("#content").innerHTML=`<div class="loaderror">JSON을 읽지 못했습니다: ${esc(e.message)}</div>`;}
+}
+$("#fileInput").addEventListener("change",e=>{if(e.target.files[0])loadFile(e.target.files[0]);});
+fetch(FILE_NAME).then(r=>{if(!r.ok)throw new Error("파일을 찾을 수 없습니다.");return r.json();}).then(obj=>{archive=obj;render();}).catch(()=>{$("#content").innerHTML=`<div class="loaderror"><b>JSON 파일을 자동으로 불러오지 못했습니다.</b><br>HTML 파일과 원본 JSON 파일을 같은 폴더에 두었는지 확인해 주세요. 또는 위의 <b>JSON 파일 선택</b>을 눌러 원본 파일을 직접 불러올 수 있습니다.</div>`;});
+</script>
+</body>
+</html>
