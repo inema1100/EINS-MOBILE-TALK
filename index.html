@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
+<title>UNREAD ONE · Messenger</title>
+<style>
+:root{--ink:#22252a;--muted:#9aa0a6;--line:#eceef0;--bg:#f5f6f8;--green:#52c994;--accent:#3B4D5E;--yellow:#fee500}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.app{position:relative;max-width:560px;min-height:100dvh;margin:auto;background:#fff;display:flex;flex-direction:column;box-shadow:0 0 30px #17202a0d}
+.topbar{height:62px;display:flex;align-items:center;padding:0 22px;border-bottom:1px solid #f3f3f3;gap:14px;flex-shrink:0}
+.topbar.in-chat{background:#abc0d1;border-bottom:1px solid rgba(0,0,0,.06);padding:0 16px}
+.topbar h1{font-size:22px;margin:0;font-weight:750;flex:1;min-width:0;display:flex;align-items:center}.top-action{font-size:20px;color:#777;padding:6px}
+.search{padding:10px 18px 8px}.search input{width:100%;border:0;background:#f3f4f5;border-radius:10px;padding:11px 14px;font-size:14px;outline:none}
+.chat-filter-bar{display:flex;align-items:center;gap:8px;padding:8px 18px 10px;border-bottom:1px solid #f5f6f7;background:#fff;flex-shrink:0}
+.filter-chip{padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;line-height:1;border:1px solid #e3e6ea;background:#fff;color:#4a5058;transition:all .15s ease}
+.filter-chip:hover{background:#f7f8fa}
+.filter-chip.active{background:#22252a;border-color:#22252a;color:#fff}
+.content{flex:1;overflow:auto;padding-bottom:84px;display:flex;flex-direction:column}.content.in-chat{padding-bottom:0;background:#abc0d1}
+.section-label{font-size:13px;color:#a4a8ad;padding:18px 22px 8px}
+.person{display:flex;align-items:center;gap:14px;padding:12px 22px;min-height:82px;cursor:pointer}
+.person.no-link{cursor:default}
+.person:active{background:#f8f9fa}.avatar{width:58px;height:58px;border-radius:19px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:700;flex-shrink:0}
+.person-main{min-width:0;flex:1}.person-name{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person-status{font-size:14px;color:#a0a4a8;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music{border:2px solid var(--green);border-radius:20px;padding:6px 10px;font-size:13px;max-width:155px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;color:#333}
+.music b{font-size:11px;margin-left:8px}
+
+/* 하단 네비게이션: 친구 · 채팅 · 점 3개 */
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);height:70px;background:#ffffff;border-top:1px solid #eceef0;display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom);z-index:4}
+.navitem{position:relative;flex:1;height:100%;color:#b4b8be;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:color .15s ease}
+.navitem .ico{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.navitem svg{width:24px;height:24px;fill:currentColor;display:block}
+.navitem .label{font-size:11px;font-weight:600;letter-spacing:-0.2px}
+.navitem.active{color:#2c333b}
+.navitem.deco{cursor:default}
+
+.chathead{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.back{font-size:28px;line-height:1;color:#22252a;padding:4px 6px 6px 0;flex-shrink:0}.headtitle{font-size:17px;font-weight:750;color:#22252a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.headsub{font-size:11px;color:#52616c;margin-top:2px}
+.chat-area{flex:1;background:#abc0d1;padding:15px 12px calc(28px + env(safe-area-inset-bottom))}
+.day-divider{text-align:center;margin:12px 0 20px}.day-divider span{background:#8fa7b9;color:#fff;border-radius:18px;padding:6px 12px;font-size:11px}
+.message-row{display:flex;align-items:flex-end;gap:7px;margin:11px 0}.message-row.mine{justify-content:flex-end}.msg-avatar{width:32px;height:32px;border-radius:11px;background:#3B4D5E;color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.msg-wrap{max-width:78%;display:flex;flex-direction:column;align-items:flex-start}.mine .msg-wrap{align-items:flex-end}.sender{font-size:12px;color:#3f4a53;margin:0 0 5px 2px;line-height:1.35}
+.bubble{background:#fff;border-radius:3px 15px 15px 15px;padding:9px 11px;font-size:14px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 1px #00000008}
+.mine .bubble{background:#fee500;border-radius:15px 3px 15px 15px}
+.time{font-size:10px;color:#52616c;margin:3px 2px 0;white-space:nowrap}
+.trans{display:block;color:#7d858c;border-top:1px solid #edf0f2;margin-top:7px;padding-top:6px;font-size:12px}
+.media-card{background:#fff;border-radius:12px;padding:12px;min-width:180px;color:#4d5961;font-size:13px}
+.media-icon{font-size:26px;margin-bottom:5px}.media-label{font-weight:700}
+.empty{text-align:center;color:#52616c;padding:45px 20px;font-size:14px}
+.hidden{display:none!important}
+
+/* 카카오톡 스타일 프로필 화면 */
+.profile-modal{position:fixed;inset:0;left:50%;transform:translateX(-50%);width:min(560px,100%);z-index:20;display:flex;flex-direction:column;justify-content:space-between;color:#fff;padding:18px 22px calc(26px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(28,36,46,.78) 0%,rgba(28,36,46,.94) 100%);backdrop-filter:blur(10px)}
+.profile-top{display:flex;justify-content:space-between;align-items:center}
+.profile-close{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center}
+.profile-badge{font-size:12px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#f1f3f5}
+.profile-center{display:flex;flex-direction:column;align-items:center;text-align:center;margin:auto 0;padding:24px 0}
+.profile-avatar{width:96px;height:96px;border-radius:34px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#fff;box-shadow:0 12px 28px rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.35)}
+.profile-name{margin-top:16px;font-size:22px;font-weight:750;letter-spacing:-0.2px}
+.profile-sub{margin-top:6px;font-size:13px;color:rgba(255,255,255,.72)}
+.profile-status{margin-top:12px;font-size:15px;line-height:1.5;color:#f5f7f9;max-width:420px;white-space:pre-line}
+.profile-music{margin-top:16px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(82,201,148,.75);font-size:13px;color:#fff}
+.profile-music .dot{color:var(--green);font-weight:700}
+.profile-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;border-top:1px solid rgba(255,255,255,.16);padding-top:18px}
+.profile-actions.single{grid-template-columns:1fr}
+.profile-btn{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 10px;border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font-size:13px}
+.profile-btn:hover{background:rgba(255,255,255,.18)}
+.profile-btn .p-ico{font-size:20px}
+
+@media(min-width:600px){body{padding:18px 0}.app{border-radius:18px;overflow:hidden;min-height:calc(100dvh - 36px)}.bottomnav{bottom:18px;border-radius:0 0 18px 18px}.profile-modal{top:18px;bottom:18px;height:calc(100dvh - 36px);border-radius:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar" id="topbar">
+    <h1 id="pageTitle">친구</h1>
+    <button class="top-action" id="searchToggle" aria-label="검색">⌕</button>
+    <button class="top-action" id="moreBtn" aria-label="더보기">⋯</button>
+  </header>
+  <div class="search hidden" id="searchBox"><input id="searchInput" placeholder="이름 또는 대화 검색"></div>
+  <div class="chat-filter-bar hidden" id="chatFilterBar" role="tablist" aria-label="채팅방 그룹">
+    <button class="filter-chip active" type="button" data-chat-group="all" role="tab" aria-selected="true">전체</button>
+    <button class="filter-chip" type="button" data-chat-group="direct" role="tab" aria-selected="false">대화</button>
+    <button class="filter-chip" type="button" data-chat-group="alert" role="tab" aria-selected="false">알림</button>
+  </div>
+  <main class="content" id="content"></main>
+  <nav class="bottomnav" id="bottomnav" aria-label="하단 메뉴">
+    <button class="navitem active" data-tab="friends" aria-label="친구">
+      <span class="ico">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="7.5" r="4"/>
+          <path d="M4.5 19.5c0-3.6 3.35-6 7.5-6s7.5 2.4 7.5 6v.8H4.5v-.8z"/>
+        </svg>
+      </span>
+      <span class="label">친구</span>
+    </button>
+    <button class="navitem" data-tab="chats" aria-label="채팅">
+      <span class="ico">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4C7.3 4 3.5 6.9 3.5 10.5c0 2.1 1.2 4 3.1 5.2l-.7 3.5c-.1.4.3.7.7.5l3.9-2c.5.1 1 .1 1.5.1 4.7 0 8.5-2.9 8.5-6.5S16.7 4 12 4z"/>
+        </svg>
+      </span>
+      <span class="label">채팅</span>
+    </button>
+    <button class="navitem deco" type="button" aria-label="더보기 메뉴" tabindex="-1">
+      <span class="ico">
+        <svg viewBox="0 0 28 24" aria-hidden="true">
+          <circle cx="6.5" cy="12" r="2.2"/>
+          <circle cx="14" cy="12" r="2.2"/>
+          <circle cx="21.5" cy="12" r="2.2"/>
+        </svg>
+      </span>
+      <span class="label">더보기</span>
+    </button>
+  </nav>
+</div>
+
+<div class="profile-modal hidden" id="profileModal" role="dialog" aria-modal="true">
+  <div class="profile-top">
+    <span class="profile-badge" id="profileBadge">프로필</span>
+    <button class="profile-close" id="profileClose" aria-label="닫기">×</button>
+  </div>
+  <div class="profile-center">
+    <div class="profile-avatar" id="profileAvatar"></div>
+    <div class="profile-name" id="profileName"></div>
+    <div class="profile-sub" id="profileSub"></div>
+    <div class="profile-status" id="profileStatus"></div>
+    <div class="profile-music hidden" id="profileMusic"><span class="dot">♪</span><span id="profileMusicText"></span></div>
+  </div>
+  <div class="profile-actions" id="profileActions">
+    <button class="profile-btn" id="profileChatBtn"><span class="p-ico">💬</span><span>1:1 채팅</span></button>
+    <button class="profile-btn" id="profileCloseBtn"><span class="p-ico">✕</span><span>프로필 닫기</span></button>
+  </div>
+</div>
+
+<script>
+const ARCHIVE = {"app":"unread-one","v":1,"raw":{"profile":"```text\n나: 마티아스 포스 (Matthias Voss / 아인스)\n상대: 사미르 하다드 / Samir (사미르)\n시작일: 2024.12.03\n상태메시지: Ab 22:00 nur im Notfall. (22시 이후에는 긴급 용무만.)\n프로필 음악: Nachtfahrt (야간 주행) - Schiller\n상대 상태메시지: Nur & Ingolstadt 🏠🔧 (누르 & 잉골슈타트 🏠🔧)\n상대 프로필 음악: Little Bird (작은 새) - Ed Sheeran\n포인트색: #3B4D5E\n친구: 클라라 포스 · 어머니 (소아청소년과 전문의) · Mutter (어머니) · Praxis Dr. Voss - Sprechzeiten nach Vereinbarung (포스 의원 - 예약 진료제) · ♪ Goldberg-Variationen, BWV 988 (골드베르크 변주곡) - Johann Sebastian Bach\n친구: 하인리히 포스 · 아버지 (전직 판사) · Vater (아버지) ·  · \n친구: 레나르트 바이스 · 직장 동료 (HULD 팀원 / 엘프) · Elf (엘프) · Nicht stören, bin im Winterschlaf. (방해 금지, 동면 중.) · ♪ Where Is My Mind? (내 정신은 어디에?) - Pixies\n친구: 티모 크뤼거 · 직장 동료 (HULD 팀원 / 젝치히) · Sechzig (젝치히) · 20kg sind gar nichts 🔥 (20킬로쯤이야 아무것도 아니지 🔥) · ♪ Sonne (태양) - Rammstein\n친구: 요한 리터 · 직장 동료 (HULD 팀원 / 훈데르트) · Hundert (훈데르트) · Kaltes Bier > Kaltes Wetter 🍺 (찬 날씨보단 찬 맥주지 🍺) · ♪ Highway to Hell (지옥으로 가는 고속도로) - AC/DC\n친구: 베른트 브란트 대령 · 직속 상관 (연방군 특수전 지휘부) · Oberst Brandt (브란트 대령) · Dienstlich erreichbar über SINA. (공무 연락은 보안망 SINA로 할 것.) · \n친구: 마르쿠스 린트너 · 사관학교 동기 (군수참모부 소령) · Lindner (린트너) · München / Berlin (뮌헨 / 베를린) · \n친구: 율리아 베버 · 지인 (어머니 병원 동료 / 잉골슈타트 돌봄 코디네이터) · Fr. Weber (베버 씨 - 잉골슈타트) · Kinderbetreuung & Familienhilfe Ingolstadt (잉골슈타트 아동 돌봄 및 가족 지원) · \n단톡: HULD Intern (HULD 내부망) · 마티아스 포스, 레나르트 바이스, 티모 크뤼거, 요한 리터\n단톡: Familie Voss (포스 가족방) · 마티아스 포스, 클라라 포스, 하인리히 포스\n단톡: Lehrgang 09 Offz (09기 장교 동기회) · 마티아스 포스, 마르쿠스 린트너, 루카스 바그너, 슈테판 호프만\n알림: PaketExpress DE (파켓익스프레스 배송알림) · 배송 출발 및 도착 안내\n알림: NordWerk Tactical & Outdoor (노르트베르크 택티컬) · 전술 장비·방한 용품 회원 전용 혜택 광고 및 재입고 알림\n알림: BayernGiro Bank (바이에른지로 은행) · 카드 결제 승인 안내\n알림: Rösterei Schwarzer Hirsch (슈바르처 히르슈 로스터리) · 원두 정기구독 및 한정 블렌드 안내\n알림: SüdAuto Service-Zentrum (쥐트아우토 정비센터) · 1:1 고객센터 문의 접수 안내\n```","us":"```text\n#방: Samir (사미르)\n@12.03\n06:28 사미르: Guten Morgen... ich bin wach. Wirklich ohne Augenringe. (좋은 아침... 나 깼어. 진짜로 다크서클 없이.)\n06:29 마티아스 포스: Beweis fehlt, aber für heute glaube ich dir. Frühstück nicht auslassen. (증거는 없지만 오늘은 믿어주지. 아침 거르지 마라.)\n06:31 사미르: Nur isst schon Müsli, ich trinke Kaffee und esse ein Brötchen. Viel Erfolg auf der Schießbahn, Matthias. (누르는 벌써 시리얼 먹는 중이고 난 커피랑 빵 하나 먹고 있어. 사격장 훈련 잘 다녀와, 마티아스.)\n12:15 마티아스 포스: (사진) 영내 식당 식판 위 구운 소시지와 감자, 블랙커피 머그잔\n12:16 마티아스 포스: Kantine im Werk besser als das hier? (공장 구내식당은 여기보다 낫나?)\n12:24 사미르: (사진) 정유 시설 구내식당 식판에 담긴 렌틸콩 수프와 치킨 슈니첼\n12:25 사미르: Viel besser :) Hier gibt es sogar warme Linsensuppe. Iss trotzdem alles auf! (훨씬 나은데 :) 여긴 따뜻한 렌틸콩 수프도 나와. 그래도 남기지 말고 다 먹어!)\n21:10 마티아스 포스: (통화) 보이스톡 18분\n@12.04\n06:40 마티아스 포스: Heute Nebel auf der B16. Nimm den Bus um 07:05, nicht zu schnell laufen, Boden ist glatt. (오늘 B16 도로에 안개 꼈다. 07시 05분 버스 타고, 바닥 미끄러우니 뛰지 마라.)\n06:43 사미르: Jawohl, Herr Kommandant. Schal und Handschuhe sind auch eingepackt. (알겠습니다, 지휘관님. 목도리랑 장갑도 챙겼어.)\n06:44 마티아스 포스: Frechheit am frühen Morgen. Meld dich, wenn du durch das Werkstor bist. (아침부터 건방지군. 공장 정문 통과하면 연락해라.)\n07:28 사미르: Bin drin! Jetzt Sicherheitsbesprechung für Pumpe 3. Bis später. (들어왔어! 이제 3번 펌프 안전 회의 들어가. 이따 연락할게.)\n18:45 사미르: Nur und ich sind zu Hause. Heute hat Timo mir geschrieben, ob du mich noch schikanierst 😂 (누르랑 집 도착했어. 오늘 티모가 나한테 네가 아직도 나 못살게 구냐고 문자 보냈더라 😂)\n18:49 마티아스 포스: Sechzig hat anscheinend zu viel Freizeit. Ich kümmere mich morgen früh darum. (젝치히가 시간이 아주 남아도는 모양이군. 내일 아침에 조치하지.)\n18:50 사미르: Nein, tu ihm nichts! Er hat nur gefragt, ob die Heizung in der neuen Wohnung gut läuft! (안 돼, 괴롭히지 마! 그냥 새집 난방 잘 되냐고 물어본 거야!)\n18:52 마티아스 포스: Tür zweimal abschließen. Ich rufe gegen 21 Uhr an. (문 두 번 잠가라. 21시쯤 전화하지.)\n@12.05\n07:10 사미르: Guten Morgen. Heute Nacht hat es geschneit, Nur wollte gar nicht aus dem Fenster weggehen. (좋은 아침. 간밤에 눈이 와서 누르가 창문 앞을 떠나질 못하더라.)\n07:14 마티아스 포스: Hier liegen auch fünf Zentimeter. Hast du die Thermounterwäsche unter dem Overall an? (여기도 5센티미터쯤 쌓였다. 작업복 안에 방한 내의 입었나?)\n07:16 사미르: ...Natürlich. (...당연하지.)\n07:16 마티아스 포스: Lüg nicht. (거짓말 마라.)\n07:18 사미르: Ich hab das dicke Fleece-Shirt drunter! In der Pumpenhalle ist es warm, ehrlich! (안에 두꺼운 플리스 셔츠 입었어! 펌프실 안은 따뜻하다니까, 진짜야!)\n07:20 마티아스 포스: Morgen ziehst du sie an. Ich prüfe das am Freitag persönlich. (내일은 챙겨 입어라. 금요일에 가서 직접 확인한다.)\n20:35 사미르: (사진) 식탁 위에 놓인 독일어 수학 문제집과 연필을 쥐고 고민하는 누르의 정수리\n20:36 사미르: Textaufgaben in Mathe auf Deutsch sind schwerer als Turbinenreparatur... (독일어로 된 수학 문장제 문제는 터빈 수리보다 어렵네...)\n20:38 마티아스 포스: Schick ein Foto von der Aufgabe. Und mach dir erst mal einen Tee. (문제 사진 찍어서 보내라. 그리고 일단 차부터 한 잔 끓여 마셔.)\n@12.06\n06:35 마티아스 포스: Nikolausstiefel von Nur hat funktioniert? (누르의 성 니콜라우스 장화 작전은 성공했나?)\n06:38 사미르: (사진) 현관문 앞 부츠 속에 가득 꽂힌 초콜릿과 귤, 작은 머리핀 세트\n06:39 사미르: Sie hat geschrien vor Freude! Danke für den Tipp gestern Abend, ich kannte den Brauch gar nicht. (기뻐서 소리 질렀어! 어젯밤에 알려줘서 고마워, 난 이런 풍습 아예 몰랐거든.)\n17:50 마티아스 포스: Ich fahre in zwanzig Minuten aus der Kaserne los. Braucht ihr noch Brot oder Milch? (20분 뒤에 기지에서 출발한다. 빵이나 우유 더 필요한가?)\n17:53 사미르: Alles da! Ich mache heute Abend Hähnchen mit Reis und scharfer Soße. Fahr vorsichtig, Matthias. (다 있어! 오늘 저녁엔 매운 소스 곁들인 닭고기 덮밥 할 거야. 조심히 운전해서 와, 마티아스.)\n17:54 마티아스 포스: Bin um 19:00 Uhr da. (19시에 도착한다.)\n@12.07\n09:40 사미르: Bist du gut zurück in München? Du bist heute Morgen so leise gegangen, ich hab es kaum gemerkt. (뮌헨엔 잘 돌아갔어? 오늘 아침에 너무 조용히 나가서 거의 몰랐네.)\n10:02 마티아스 포스: Vor zehn Minuten angekommen. Du hast tief geschlafen, wollte dich am Samstag nicht wecken. (10분 전에 도착했다. 깊게 자고 있길래 토요일 아침부터 깨우기 싫었어.)\n10:05 사미르: Dein Schal liegt noch auf dem Stuhl im Flur... (현관 의자 위에 네 목도리 두고 갔는데...)\n10:06 마티아스 포스: Absicht. Behalt ihn bis nächste Woche, deiner ist viel zu dünn für Dezember. (일부러 두고 왔다. 다음 주까지 네가 하고 다녀, 네 건 12월에 두르기엔 너무 얇아.)\n10:09 사미르: (이모티콘) 목도리를 칭칭 감고 뺨을 붉히는 작은 새\n16:20 사미르: Wir waren auf dem Wochenmarkt. Nur wollte unbedingt Lebkuchen für dich kaufen. Liegt in der Küche bereit! (주말 장터 다녀왔어. 누르가 꼭 너 줄 진저브레드 사야 한다고 해서 사 왔어. 주방에 챙겨 뒀어!)\n16:28 마티아스 포스: Behalt ihn gut auf, ich freue mich drauf. (잘 보관해 둬, 기대되는군.)```","people":"```text\n#방: Familie Voss (포스 가족방)\n@12.03\n19:12 Mutter (어머니): Matthias, kommst du diesen Sonntag zum Adventskaffee vorbei? (마티아스, 이번 일요일 대림절 티타임에 집에 들르니?)\n19:13 Mutter (어머니): Dein Vater hat Stollen aus Dresden bestellt. (네 아버지가 드레스덴에서 슈톨렌을 주문하셨단다.)\n19:40 마티아스 포스: Diesen Sonntag schwierig. Hab Bereitschaft und muss vorher noch nach Ingolstadt. (이번 일요일은 어렵습니다. 대기 근무도 있고 그전에 잉골슈타트에 들러야 해서요.)\n19:42 Vater (아버지): Du fährst in letzter Zeit recht häufig auf der A9 nach Norden. Dienstlich? (요즘 들어 A9 고속도로를 타고 북쪽으로 꽤 자주 올라가는구나. 공무냐?)\n19:45 마티아스 포스: Privat. (사적인 일입니다.)\n19:46 Mutter (어머니): Ach, ist das wegen Samir und der kleinen Nur? Julia Weber hat mir erzählt, dass die Nachmittagsbetreuung wunderbar klappt. (아, 사미르와 어린 누르 때문이니? 율리아 베버한테 들었는데 방과 후 돌봄이 아주 순조롭다고 하더구나.)\n19:47 Mutter (어머니): Wenn das Mädchen noch Winterkleidung braucht, sag Bescheid. In dem Alter wachsen sie schnell. (그 여자아이가 겨울옷이 더 필요하면 말하렴. 그 나이대엔 금방 자라니까.)\n19:50 마티아스 포스: Danke, Mutter. Ich gebe Bescheid, falls etwas fehlt. (감사합니다, 어머니. 부족한 게 있으면 말씀드리죠.)\n@12.06\n13:20 Mutter (어머니): (사진) 거실 테이블 위에 놓인 전나무 리스와 초 네 개가 꽂힌 대림절 화환\n13:21 Mutter (어머니): Vergiss nicht, wenigstens ordentlich zu essen, wenn du schon ständig unterwegs bist. (그렇게 계속 돌아다닐 거면 적어도 식사라도 제대로 챙겨 먹는 거 잊지 마라.)\n13:55 마티아스 포스: Mach ich. Heute Abend wird gekocht. (그러고 있습니다. 오늘 저녁은 집밥을 먹을 예정입니다.)\n13:57 Vater (아버지): Winterreifen sind drauf? Ab dem Wochenende soll es in Oberbayern Glatteis geben. (윈터 타이어는 장착했겠지? 주말부터 오버바이에른 지역에 블랙아이스가 낀다고 하더구나.)\n14:01 마티아스 포스: Seit Oktober drauf, Vater. (10월부터 끼워 뒀습니다, 아버지.)\n14:03 Vater (아버지): Gut. Fahr umsichtig. (좋다. 조심해서 운전해라.)\n@12.08\n11:15 Mutter (어머니): Ich schicke dir nächste Woche ein Paket mit Plätzchen in die Kaserne. Teil sie ruhig, oder nimm sie mit nach Ingolstadt. (다음 주에 기지로 구운 쿠키를 좀 보낼게. 부대원들이랑 나눠 먹든가 잉골슈타트에 가져가렴.)\n11:28 마티아스 포스: Zu süß für mich, aber in Ingolstadt freut sich sicher jemand darüber. Danke. (제 입엔 너무 달지만, 잉골슈타트에선 분명 반가워할 겁니다. 감사합니다.)\n11:30 Mutter (어머니): (이모티콘) 안경을 추켜올리며 미소 짓는 은발 여의사\n11:31 Mutter (어머니): Das dachte ich mir schon. Schönen zweiten Advent, mein Sohn. (그럴 줄 알았단다. 평안한 대림절 둘째 주일 보내렴, 아들.)\n\n#방: HULD Intern (HULD 내부망)\n@12.03\n06:52 Hundert (훈데르트): Kaffeeautomat in Gebäude C ist tot. Wer von euch hat das Ding kaputtgetreten? 🤬 (C동 커피 머신 숨졌는데. 너희 중 누가 발로 차서 부쉈냐? 🤬)\n06:53 Sechzig (젝치히): Warum guckst du mich so an, ich bin schon auf der Schießbahn!! (왜 날 그렇게 쳐다보는데, 난 벌써 사격장에 와 있다고!!)\n06:54 Elf (엘프): Ich trinke Tee. Verdächtige niemals einen Mann mit Teebeutel. (난 차 마셔. 티백 든 남자를 의심하지 마라.)\n06:55 마티아스 포스: Sechzig, Magazine nachladen statt tippen. Noch vier Minuten bis Beginn. (젝치히, 타자 칠 시간에 탄창이나 채워라. 시작까지 4분 남았다.)\n06:55 Sechzig (젝치히): Verstanden 😭 (알겠습니다 😭)\n06:56 Hundert (훈데르트): Haha, viel Spaß im Schnee, Kleiner. Ich bring ne Thermoskanne mit runter. (하하, 눈밭에서 재밌게 굴러라, 꼬맹아. 내가 보온병에 커피 담아서 내려갈게.)\n@12.05\n19:10 Sechzig (젝치히): @마티아스 포스 Eins, mal ehrlich. Du willst mich morgen früh doch nicht wirklich wieder um den See jagen, nur weil ich Wren wegen der Heizung gefragt hab?! (@마티아스 포스 아인스, 솔직히 말해봐. 내가 렌한테 난방 잘 되냐고 물어봤다고 내일 아침에 진짜로 또 호수 뺑뺑이 돌릴 건 아니지?!)\n19:12 Elf (엘프): Ruhe in Frieden, Timo. War schön mit dir. (편히 잠들어라, 티모. 그동안 즐거웠어.)\n19:13 Hundert (훈데르트): ㅋㅋㅋㅋ Er hat den Namen gesagt. Jetzt werden es 25 Kilo. (ㅋㅋㅋㅋ 이름을 말해버렸네. 이제 25킬로로 늘어나겠군.)\n19:14 Sechzig (젝치히): Wren hat mir zuerst geantwortet!! Ich schwöre!! (렌이 먼저 답장했다고!! 진짜 맹세해!!)\n19:18 마티아스 포스: Morgen 07:30 Uhr Waffenkammer. Reguläre Wartung, kein Marsch. Bedank dich in Ingolstadt, nicht bei mir. (내일 07시 30분 무기고 집합. 정규 정비만 한다, 행군은 없어. 고마운 줄 알 거면 나 말고 잉골슈타트 쪽에 인사해라.)\n19:19 Sechzig (젝치히): (이모티콘) 바닥에 납작 엎드려 절하는 검은 머리 군인\n19:20 Elf (엘프): Sieh mal einer an. Unser Eisklotz taut im Dezember auf. Wunder gibt es immer wieder. (이거 보게. 우리 얼음덩어리가 12월에 녹네. 기적이란 게 있긴 하구만.)\n19:21 마티아스 포스: Elf, du übernimmst morgen die Reinigung der MG-Läufe. Alle. (엘프, 내일 기관총 총열 수입은 네가 전담한다. 전부 다.)\n19:22 Elf (엘프): ...Ich nehme alles zurück. (...방금 한 말 전부 취소할게.)\n@12.07\n10:30 Hundert (훈데르트): Eins ist zurück im Bau, hab gerade seinen Wagen auf dem Parkplatz gesehen. Und er hat KEINEN Schal um. Bei minus vier Grad. 👀 (아인스 기지 복귀했네, 방금 주차장에서 차 봤다. 근데 목도리를 안 매고 내리더라. 영하 4도에. 👀)\n10:32 Elf (엘프): Interessant. Letzte Woche hing dieses dunkelgraue Kaschmirteil noch wie angewachsen an ihm. (흥미롭군. 지난주까진 그 짙은 회색 캐시미어 목도리가 몸에 붙어 자란 것처럼 보였는데.)\n```","work":"```text\n#방: Oberst Brandt (브란트 대령)\n@12.03\n08:15 Oberst Brandt (브란트 대령): Voss, der Monatsbericht zur Sicherheitslage im Raum Qamar-Nord liegt beim Stab vor. Gute Arbeit bei der Auswertung der Pipeline-Daten. (포스, 카마르 북부 지역 치안 현황 월간 보고서가 참모부에 올라왔다. 송유관 데이터 분석 수고했네.)\n08:17 마티아스 포스: Danke, Herr Oberst. Die Satellitenbilder vom Wochenende zeigen keine neuen Bewegungen der QSF an Sektor 4. (감사합니다, 대령님. 주말 위성 사진상 4구역 내 QSF의 새로운 움직임은 포착되지 않았습니다.)\n08:20 Oberst Brandt (브란트 대령): Gut. Wie steht es um die Winterbereitschaft von HULD? (좋아. HULD 팀의 동계 작전 준비 태세는 어떤가?)\n08:22 마티아스 포스: Schießtraining läuft seit 07:00 Uhr. Ausrüstung und Fahrzeuge sind bis Freitag vollständig überprüft. (07시부터 사격 훈련 진행 중입니다. 장비와 차량은 금요일까지 전수 점검 완료됩니다.)\n08:25 Oberst Brandt (브란트 대령): Verstanden. Und der ehemalige Informant in Ingolstadt? Alles ruhig? (알겠네. 그리고 잉골슈타트에 있는 이전 정보원 건은? 별일 없나?)\n08:27 마티아스 포스: Keine Auffälligkeiten. Schutzstatus stabil, zivile Integration verläuft planmäßig. (특이 사항 없습니다. 보호 등급 안정적이며 민간 사회 정착도 계획대로 진행 중입니다.)\n@12.05\n14:10 마티아스 포스: Herr Oberst, die Anforderung für die neuen Nachtsichtgeräte-Akkus hängt noch in der Logistikabteilung fest. Könnten Sie das freigeben? (대령님, 신형 야간투시경 배터리 청구 건이 아직 군수과에 묶여 있습니다. 결재 승인 부탁드려도 되겠습니까?)\n14:28 Oberst Brandt (브란트 대령): Erledigt. Holen Sie die Kisten morgen ab. (처리했네. 내일 상자 수령해 가게.)\n14:30 Oberst Brandt (브란트 대령): Übrigens, reichen Sie bis nächste Woche die Urlaubsplanung Ihres Teams für Ende Dezember ein. Auch Ihre eigene, Voss. (그나저나 다음 주까지 자네 팀의 12월 말 휴가 계획서를 제출하게. 포스, 자네 본인 것도 포함해서 말이야.)\n14:32 마티아스 포스: Verstanden. Liegt Ihnen bis Montag um 09:00 Uhr vor. (알겠습니다. 월요일 09시까지 올려 두겠습니다.)\n@12.08\n10:05 Oberst Brandt (브란트 대령): Kurze Info: MAC-Kommando meldet Sandstürme im Osten von Azran, vorerst keine Verlegungsbefehle für HULD bis Januar. (짧게 전달하지. MAC 사령부에서 아즈란 동부 모래폭풍을 보고해 왔네, 당분간 1월까지는 HULD 파병 명령 없을 걸세.)\n10:08 마티아스 포스: Verstanden, Herr Oberst. Wir halten die reguläre Bereitschaft in München aufrecht. (확인했습니다, 대령님. 뮌헨 기지 내 정규 대기 태세를 유지하겠습니다.)\n10:10 Oberst Brandt (브란트 대령): Nutzen Sie den ruhigen Sonntag. Ende. (조용한 일요일 잘 보내게. 이상.)\n\n#방: MAC Liaison / Maj. Carter (MAC 연락장교 카터 소령)\n@12.04\n11:02 Maj. Carter (카터 소령): Morning, Eins. Did you get the encrypted packet from FOB NADIR regarding the Qamar valve stations? (좋은 아침입니다, 아인스. 카마르 밸브 스테이션 관련해서 나디르 기지에서 보낸 암호화 패킷 받으셨습니까?)\n11:15 마티아스 포스: Received at 0900. Two coordinates on the old bypass line are outdated. Sending corrected overlays to your terminal now. (09시에 수신했습니다. 구 우회 배관 쪽 좌표 두 곳이 구형 데이터더군요. 지금 수정된 중첩 지도를 귀관의 단말기로 전송합니다.)\n11:19 Maj. Carter (카터 소령): Damn, your source really knew those pipes inside out. Saved our recon birds three days of flying. Appreciate it. (세상에, 그쪽 정보원이 배관 구조를 정말 속속들이 꿰고 있었군요. 덕분에 정찰기 비행 일정을 사흘이나 아꼈습니다. 고맙습니다.)\n11:21 마티아스 포스: Confirm receipt once checked. Out. (확인 후 수신 회신 바랍니다. 이상.)\n11:22 Maj. Carter (카터 소령): Copy that. Always a chatterbox, Eins. 👍 (알겠습니다. 언제나 말수가 참 많으시군요, 아인스. 👍)\n@12.06\n15:40 Maj. Carter (카터 소령): Quick check before the weekend. Joint video briefing moved from Monday 1400 to Tuesday 1000 UTC. Works for HULD? (주말 전에 짧게 확인합니다. 합동 화상 브리핑이 월요일 14시에서 화요일 협정시 10시로 변경되었습니다. HULD 쪽 일정 괜찮습니까?)\n15:44 마티아스 포스: Tuesday 1000 UTC works. Send the updated link to our secure room. (화요일 협정시 10시 가능합니다. 보안 회의실로 갱신된 링크 보내주십시오.)\n15:46 Maj. Carter (카터 소령): Will do. Have a good weekend, man. Try drinking something other than black tar coffee. (그렇게 하죠. 주말 잘 보내쇼. 타르 같은 블랙커피 말고 다른 것도 좀 마셔 보고요.)\n15:48 마티아스 포스: No promises. Good weekend, Carter. (장담 못 합니다. 주말 잘 보내십시오, 카터.)\n@12.07\n17:10 Maj. Carter (카터 소령): (파일) MAC_Qamar_Weekly_Intel_49.pdf\n17:11 Maj. Carter (카터 소령): Non-urgent weekly summary. Read it on Monday, seriously. Don't reply now. (비긴급 주간 요약본입니다. 진심으로 말하는데 월요일에 읽으십시오. 지금 답장하지 말고.)\n17:15 마티아스 포스: Acknowledged. (수신 확인.)\n17:16 Maj. Carter (카터 소령): ...Unbelievable. (...어이가 없군.)\n\n#방: Julia Weber (율리아 베버 / 돌봄교사)\n@12.03\n16:10 Julia Weber (율리아 베버): Guten Tag, Herr Voss! Nur zur kurzen Rückmeldung, da Frau Dr. Voss meinte, Sie hätten ein Auge auf die Familie. (안녕하세요, 포스 씨! 포스 박사님께서 이 가족분들을 신경 쓰고 계신다고 하셔서 짧게 경과 알려드려요.)\n16:11 Julia Weber (율리아 베버): Nur hat ihren zweiten Schultag in Ingolstadt prima gemeistert. Sie hat heute im Hort schon mit zwei Mädchen gebastelt. 😊 (누르가 잉골슈타트에서의 등교 이틀째도 아주 훌륭하게 해냈어요. 오늘 돌봄 교실에서 벌써 여자아이 두 명이랑 같이 공작 활동도 했답니다. 😊)\n16:25 마티아스 포스: Guten Tag, Frau Weber. Danke für die Nachricht. Gab es sprachlich irgendwelche Probleme im Unterricht? (안녕하세요, 베버 씨. 소식 감사합니다. 수업 중 언어 문제로 겪은 어려움은 없었습니까?)\n16:28 Julia Weber (율리아 베버): Kaum! Sie ist sehr aufmerksam. Und ihr großer Bruder hat sie heute pünktlich abgeholt. (전혀요! 아주 집중력이 좋아요. 그리고 오늘 누르의 오빠가 제시간에 데리러 왔답니다.)```","alert":"```text\n#알림: BayernGiro Bank (바이에른지로 은행)\n@12.03\n19:02 결제 승인 안내 | [바이에른지로] 마*아스 포스 님, 체크카드(8814) 84,650원(58,40 EUR) 일시불 승인. 가맹점: Tankstelle Süd A9-Raststätte (A9 남부 휴게소 주유소). 잔액 표시 생략 설정 중. | 이용내역 확인\n@12.06\n17:14 결제 승인 안내 | [바이에른지로] 마*아스 포스 님, 체크카드(8814) 98,200원(67,72 EUR) 일시불 승인. 가맹점: Frischmarkt Ingolstadt-Süd (잉골슈타트 남부 프리슈마르크트 식료품점). | 영수증 보기\n17:38 결제 승인 안내 | [바이에른지로] 마*아스 포스 님, 신용카드(4092) 42,050원(29,00 EUR) 일시불 승인. 가맹점: Bäckerei & Konditorei Kornfeld (코른펠트 제과점). | 이용내역 확인\n@12.07\n09:42 결제 승인 안내 | [바이에른지로] 마*아스 포스 님, 체크카드(8814) 5,500원(3,80 EUR) 일시불 승인. 가맹점: Autohof Holledau Espresso-Bar (홀레다우 오토호프 에스프레소 바). | 내역 상세\n\n#알림: PaketExpress DE (파켓익스프레스 배송알림)\n@12.04\n09:15 배송 출발 안내 | 마*아스 포스 님, 주문하신 상품 [AlpenWolle 남성용 캐시미어 100% 머플러 (차콜 그레이) 외 1건]이 뮌헨 남부 물류터미널에서 출발했습니다. (운송장 번호: PE-8849-2019-DE) | 실시간 위치조회\n15:40 기지 영내 수령소 도착 | 요청하신 배송지 [연방군 뮌헨 기지 우편수발실 C구역 보관함 14번]에 물품 위탁이 완료되었습니다. 수령 인증번호 [7719]를 입력 후 찾아가시기 바랍니다. | 수령 확인\n@12.08\n11:40 집하 등록 예정 안내 | 발송인 클*라 포스(Dr. C. V*ss) 님께서 마*아스 포스 님 앞으로 소포 접수를 예약하셨습니다. 품목: 일반 식품(수제 베이커리류 / 파손주의). 월요일 오전 중 방문 수거 예정입니다. | 배송지 변경\n\n#알림: NordWerk Tactical & Outdoor (노르트베르크 택티컬)\n@12.03\n12:00 [광고] VIP 등급 동계 장비 기획전 | 마*아스 포스 님, 영하의 사격장에서도 흔들림 없는 그립감! 노르트베르크 방한 전술 장갑 및 발열 베이스레이어 신상품 입고. VIP 전용 15% 즉시 할인 쿠폰(최대 45,000원 할인)이 쿠폰함에 지급되었습니다. | 쿠폰함 가기\n@12.05\n18:30 재입고 알림 서비스 | 고객님께서 알림 신청하신 [강철 총기 수입 키트 5.56mm/7.62mm 겸용 대용량 솔벤트 세트]가 재입고되었습니다. 현재 잔여 수량 12개, 조기 품절 주의. | 바로 구매하기\n@12.07\n20:00 [광고] 주말 심야 번개 적립 혜택 | 오늘 밤 자정까지 총기 손질유, 방수 방풍 하드쉘 자켓, 전술 부츠 관리 용품 100,000원 이상 결제 시 포인트 2배 적립! 무료 배송 혜택을 놓치지 마세요. | 기획전 보러가기\n\n#알림: Rösterei Schwarzer Hirsch (슈바르처 히르슈 로스터리)\n@12.04\n10:00 정기구독 결제 및 발송 완료 | [슈바르처 히르슈] 마*아스 포스 님, 12월 정기구독 상품 [다크 로스트 에스프레소 원두 '나흐트바헤(야간경계)' 1kg / 홀빈] 52,200원(36,00 EUR) 자동 결제 및 로스팅 당일 출고 완료되었습니다. | 구독 일정 관리\n@12.06\n11:30 [광고] 대림절 한정 스페셜 블렌드 안내 | 설탕과 시럽 없이도 묵직한 다크 초콜릿의 쌉싸름함과 스모키한 피니시를 남기는 동계 한정 블렌드 '빈터발트'. 산미 제로, 극강의 바디감을 선호하는 마*아스 님께 추천합니다. 첫 구매 시 5,000원 할인 코드 [DARK12] 적용 가능! | 원두 상세보기\n\n#알림: SüdAuto Service-Zentrum (쥐트아우토 정비센터)\n@12.05\n16:12 1:1 고객센터 문의 접수 완료 | [문의번호: SA-241205-089] 고객님께서 남기신 문의"} ,"edits":{},"imgs":{}};
+const raw = ARCHIVE.raw || {};
+const topbar = document.getElementById('topbar');
+let content = document.getElementById('content');
+const title = document.getElementById('pageTitle');
+const searchBox = document.getElementById('searchBox');
+const searchInput = document.getElementById('searchInput');
+const searchToggle = document.getElementById('searchToggle');
+const moreBtn = document.getElementById('moreBtn');
+const chatFilterBar = document.getElementById('chatFilterBar');
+const filterChips = Array.from(document.querySelectorAll('[data-chat-group]'));
+
+const profileModal = document.getElementById('profileModal');
+const profileBadge = document.getElementById('profileBadge');
+const profileAvatar = document.getElementById('profileAvatar');
+const profileName = document.getElementById('profileName');
+const profileSub = document.getElementById('profileSub');
+const profileStatus = document.getElementById('profileStatus');
+const profileMusic = document.getElementById('profileMusic');
+const profileMusicText = document.getElementById('profileMusicText');
+const profileActions = document.getElementById('profileActions');
+const profileChatBtn = document.getElementById('profileChatBtn');
+
+let currentTab='friends', currentChatGroup='all', currentRoom=null, query='', selectedProfile=null;
+const colors=['#3B4D5E','#F28B83','#55B8D6','#F7B735','#A987D5','#58C28D','#EF8DB9','#13B8AA','#C99B6B','#8798EF'];
+function stripFence(s){return (s||'').replace(/^```[^\n]*\n?/,'').replace(/\n?```$/,'').trim();}
+function linesOf(s){return stripFence(s).split(/\r?\n/);}
+function parseProfile(){
+ const ls=linesOf(raw.profile), p={friends:[],groups:[],alerts:[],main:{},favorite:null,startDate:'',accent:'#3B4D5E'};
+ for(const line of ls){
+  if(line.startsWith('나:'))p.main.name=line.split(':').slice(1).join(':').trim();
+  else if(line.startsWith('시작일:'))p.startDate=line.split(':').slice(1).join(':').trim();
+  else if(line.startsWith('포인트색:'))p.accent=line.split(':').slice(1).join(':').trim()||'#3B4D5E';
+  else if(line.startsWith('상태메시지:'))p.main.status=line.split(':').slice(1).join(':').trim();
+  else if(line.startsWith('프로필 음악:'))p.main.music=line.split(':').slice(1).join(':').trim();
+  else if(line.startsWith('상대:'))p.favorite={name:line.split(':').slice(1).join(':').trim()};
+  else if(line.startsWith('상대 상태메시지:')){if(p.favorite)p.favorite.status=line.split(':').slice(1).join(':').trim();}
+  else if(line.startsWith('상대 프로필 음악:')){if(p.favorite)p.favorite.music=line.split(':').slice(1).join(':').trim();}
+  else if(line.startsWith('친구:')){
+   const a=line.slice(3).split(' · ').map(x=>x.trim());
+   p.friends.push({name:a[0],role:a[1]||'',alias:a[2]||a[0],status:a[3]||'',music:a[4]||''});
+  }else if(line.startsWith('단톡:')){
+   const a=line.slice(3).split(' · ');p.groups.push({name:a[0].trim(),members:a.slice(1).join(' · ').trim()});
+  }else if(line.startsWith('알림:')){
+   const a=line.slice(3).split(' · ');p.alerts.push({name:a[0].trim(),desc:a.slice(1).join(' · ').trim()});
+  }
+ }
+ return p;
+}
+const profile=parseProfile();
+function normalizeRoomTitle(rawName){
+ const s=(rawName||'').trim();
+ if(/s[üu]dauto/i.test(s) || /쥐트\s*아우토/.test(s)) return 'SüdAuto Service-Zentrum (쥐트아우토 정비센터)';
+ return s || '대화';
+}
+function roomParse(source){
+ const result=[];let room=null,day='';
+ for(const line of linesOf(source)){
+  if(line.startsWith('#방:')){room={name:normalizeRoomTitle(line.slice(3).trim()),messages:[]};result.push(room);day='';continue;}
+  if(line.startsWith('#알림:')){room={name:normalizeRoomTitle(line.slice(4).trim()),messages:[],notification:true};result.push(room);day='';continue;}
+  if(!room)continue;
+  if(/^@\d{2}\.\d{2}/.test(line)){day=line.slice(1).trim();room.messages.push({dayMarker:day});continue;}
+  const tm=line.trim().match(/^(\d{2}:\d{2})\s+(.*)$/);
+  if(tm){
+   const rest=tm[2].trim();
+   const senderMatch=rest.match(/^([^:]{1,35}):\s*(.*)$/s);
+   if(senderMatch && !/^\d/.test(senderMatch[1].trim())){
+    room.messages.push({time:tm[1],sender:senderMatch[1].trim(),text:senderMatch[2],day});
+   }else{
+    room.messages.push({time:tm[1],sender:room.name,text:rest,day,rawAlert:true});
+   }
+  }else if(line.trim() && room.messages.length){
+   room.messages[room.messages.length-1].text+='\n'+line;
+  }
+ }
+ return result;
+}
+let userRooms=roomParse(raw.us);
+let peopleRooms=roomParse(raw.people);
+let workRooms=roomParse(raw.work);
+let alertRooms=roomParse(raw.alert);
+const directRooms=[...userRooms,...workRooms];
+const groupRooms=[...peopleRooms];
+const allRooms=[...directRooms,...groupRooms];
+
+function normalizeKey(s){
+ return (s||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9가-힣]+/g,' ').trim();
+}
+
+function findDirectRoomForPerson(person){
+ if(/클라라|하인리히|mutter|vater|어머니|아버지/i.test(`${person.name||''} ${person.alias||''} ${person.role||''}`))return null;
+ const rawTerms=[person.alias,person.name].filter(Boolean);
+ for(const term of rawTerms){
+  const clean=term.replace(/\s*\([^)]*\)/g,'').trim();
+  const parts=clean.split(/[\s/]+/).map(x=>x.trim()).filter(x=>x.length>=2);
+  const found=directRooms.find(r=>{
+   const rn=r.name.toLowerCase();
+   return rn.includes(clean.toLowerCase()) || parts.some(pt=>rn.includes(pt.toLowerCase()));
+  });
+  if(found)return found.name;
+ }
+ return null;
+}
+
+function findGroupRoom(group){
+ const cleanName=(group.name||'').replace(/\s*\([^)]*\)/g,'').trim().toLowerCase();
+ const firstToken=cleanName.split(/\s+/)[0]||'';
+ const found=groupRooms.find(r=>{
+  const rn=r.name.toLowerCase();
+  return rn===cleanName || rn.includes(cleanName) || (firstToken.length>=2 && rn.includes(firstToken));
+ });
+ return found ? found.name : null;
+}
+
+function findAlertRoom(alertItem){
+ const rawName=normalizeRoomTitle(alertItem.name||'');
+ const key=normalizeKey(rawName);
+ const found=alertRooms.find(r=>{
+  const rk=normalizeKey(r.name);
+  if(r.name===rawName || rk===key)return true;
+  const kTokens=key.split(' ').filter(t=>t.length>=2);
+  const rTokens=rk.split(' ').filter(t=>t.length>=2);
+  return kTokens.some(t=>rk.includes(t)) || rTokens.some(t=>key.includes(t));
+ });
+ return found ? found.name : null;
+}
+
+function initials(name){const clean=(name||'?').replace(/\s*\([^)]*\)/g,'').trim();return clean.slice(0,1)||'?';}
+function musicText(s){if(!s)return '';return s.replace(/^♪\s*/,'').split(' - ')[0];}
+function fullMusicText(s){if(!s)return '';return s.replace(/^♪\s*/,'').trim();}
+function addSection(label){const el=document.createElement('div');el.className='section-label';el.textContent=label;content.appendChild(el);}
+
+function applySearchFilter(){
+ query=searchInput.value.trim().toLowerCase();
+ document.querySelectorAll('.person').forEach(p=>p.classList.toggle('hidden',query&&!p.textContent.toLowerCase().includes(query)));
+}
+
+function openProfile(person, index=0){
+ const bg=person.color||profile.accent||colors[index%colors.length];
+ const resolvedRoom=person.roomName||null;
+ selectedProfile={...person,color:bg,roomName:resolvedRoom};
+ profileModal.style.background=`linear-gradient(180deg, ${bg}cc 0%, #17202af2 100%)`;
+ profileBadge.textContent=person.badge||'프로필';
+ profileAvatar.style.background=bg;
+ profileAvatar.textContent=initials(person.alias||person.name);
+ profileName.textContent=person.alias||person.name||'이름 없음';
+
+ const subParts=[];
+ if(person.name && person.name!==(person.alias||person.name)) subParts.push(person.name);
+ if(person.role) subParts.push(person.role);
+ if(person.members) subParts.push(person.members);
+ if(person.startDate) subParts.push(`시작일 ${person.startDate}`);
+ profileSub.textContent=subParts.join(' · ');
+
+ profileStatus.textContent=person.status||'설정된 상태메시지가 없습니다.';
+
+ const fullMus=fullMusicText(person.music);
+ if(fullMus){
+  profileMusic.classList.remove('hidden');
+  profileMusicText.textContent=fullMus;
+ }else{
+  profileMusic.classList.add('hidden');
+  profileMusicText.textContent='';
+ }
+
+ profileChatBtn.querySelector('span:last-child').textContent=person.isGroup?'그룹 채팅':'1:1 채팅';
+ if(resolvedRoom){
+  profileChatBtn.classList.remove('hidden');
+  profileActions.classList.remove('single');
+ }else{
+  profileChatBtn.classList.add('hidden');
+  profileActions.classList.add('single');
+ }
+
+ profileModal.classList.remove('hidden');
+}
+
+function closeProfile(){
+ profileModal.classList.add('hidden');
+ selectedProfile=null;
+}
+
+document.getElementById('profileClose').onclick=closeProfile;
+document.getElementById('profileCloseBtn').onclick=closeProfile;
+profileChatBtn.onclick=()=>{
+ const targetRoom=selectedProfile?.roomName;
+ closeProfile();
+ if(targetRoom)openRoom(targetRoom);
+};
+
+function addPerson(person,index,kind='friend'){
+ const row=document.createElement('div');row.className='person';
+ const hasLink=(kind==='profile') || Boolean(person.roomName);
+ if(!hasLink)row.classList.add('no-link');
+ const av=document.createElement('div');av.className='avatar';av.style.background=person.color||colors[index%colors.length];av.textContent=initials(person.alias||person.name);
+ const main=document.createElement('div');main.className='person-main';
+ const nm=document.createElement('div');nm.className='person-name';nm.textContent=person.alias||person.name;
+ const st=document.createElement('div');st.className='person-status';st.textContent=person.status||person.role||'';
+ main.append(nm,st);row.append(av,main);
+ if(person.music){const mus=document.createElement('div');mus.className='music';mus.innerHTML='';mus.textContent=musicText(person.music);const play=document.createElement('b');play.textContent='▶';mus.appendChild(play);row.appendChild(mus);}
+ row.addEventListener('click',()=>{
+  if(kind==='profile'){openProfile({...person,color:av.style.background},index);}
+  else if(person.roomName){openRoom(person.roomName);}
+ });
+ content.appendChild(row);
+}
+function renderFriends(){
+ title.textContent='친구';content.innerHTML='';
+ addPerson({name:profile.main.name||'나',alias:profile.main.name||'나',status:profile.main.status,music:profile.main.music,color:profile.accent||'#3B4D5E',badge:'내 프로필',startDate:profile.startDate,roomName:null},0,'profile');
+ addSection('즐겨찾기');
+ if(profile.favorite)addPerson({...profile.favorite,alias:profile.favorite.name,roomName:userRooms[0]?.name||null,badge:'즐겨찾기',startDate:profile.startDate},1,'profile');
+ addSection('친구 '+profile.friends.length);
+ profile.friends.forEach((p,i)=>addPerson({...p,roomName:findDirectRoomForPerson(p),badge:'친구 프로필'},i+2,'profile'));
+ if(profile.groups.length){addSection('그룹 채팅 '+profile.groups.length);profile.groups.forEach((g,i)=>{const matched=findGroupRoom(g);addPerson({name:g.name,alias:g.name,status:g.members,color:colors[(i+3)%colors.length],roomName:matched,badge:'그룹 채팅',isGroup:true},i+5,'profile');});}
+ const validAlerts=profile.alerts.map(a=>({...a,matchedRoom:findAlertRoom(a)})).filter(a=>Boolean(a.matchedRoom));
+ if(validAlerts.length){addSection('채널 '+validAlerts.length);validAlerts.forEach((a,i)=>{const nm=normalizeRoomTitle(a.name);addPerson({name:nm,alias:nm,status:a.desc||'알림',color:'#ed3685',roomName:a.matchedRoom},i+1,'chat');});}
+ applySearchFilter();
+}
+function renderChats(){
+ title.textContent='채팅';content.innerHTML='';
+ filterChips.forEach(btn=>{
+  const active=btn.dataset.chatGroup===currentChatGroup;
+  btn.classList.toggle('active',active);
+  btn.setAttribute('aria-selected',String(active));
+ });
+ if(currentChatGroup==='all'){
+  const total=allRooms.length+alertRooms.length;
+  addSection('전체 '+total);
+  allRooms.forEach((r,i)=>addPerson({name:r.name,alias:r.name,status:r.messages.filter(m=>!m.dayMarker).slice(-1)[0]?.text||'대화 기록',color:colors[i%colors.length],roomName:r.name},i,'chat'));
+  alertRooms.forEach((r,i)=>addPerson({name:r.name,alias:r.name,status:r.messages.filter(m=>!m.dayMarker).slice(-1)[0]?.text||'알림 기록',color:'#ed3685',roomName:r.name},i,'chat'));
+ }else if(currentChatGroup==='direct'){
+  addSection('대화 '+allRooms.length);
+  allRooms.forEach((r,i)=>addPerson({name:r.name,alias:r.name,status:r.messages.filter(m=>!m.dayMarker).slice(-1)[0]?.text||'대화 기록',color:colors[i%colors.length],roomName:r.name},i,'chat'));
+ }else if(currentChatGroup==='alert'){
+  addSection('알림 '+alertRooms.length);
+  alertRooms.forEach((r,i)=>addPerson({name:r.name,alias:r.name,status:r.messages.filter(m=>!m.dayMarker).slice(-1)[0]?.text||'알림 기록',color:'#ed3685',roomName:r.name},i,'chat'));
+ }
+ applySearchFilter();
+}
+function findRoom(name){
+ const target=normalizeRoomTitle(name||'');
+ const found=allRooms.find(r=>r.name===target)||alertRooms.find(r=>r.name===target)||allRooms.find(r=>r.name.toLowerCase().includes(target.toLowerCase()))||alertRooms.find(r=>r.name.toLowerCase().includes(target.toLowerCase()));
+ if(found) return {...found,name:normalizeRoomTitle(found.name)};
+ return {name:target,messages:[]};
+}
+function renderMessage(m,room){
+ if(m.dayMarker){const d=document.createElement('div');d.className='day-divider';const s=document.createElement('span');s.textContent=m.dayMarker;d.appendChild(s);content.appendChild(d);return;}
+ const senderName=normalizeRoomTitle(room?.notification ? room.name : (m.sender || room?.name || ''));
+ const mine=!room?.notification && /마티아스|Voss|Eins/i.test(senderName);
+ const row=document.createElement('div');row.className='message-row'+(mine?' mine':'');
+ if(!mine){
+  const av=document.createElement('div');av.className='msg-avatar';
+  if(room?.notification)av.style.background='#ed3685';
+  av.textContent=initials(senderName);
+  row.appendChild(av);
+ }
+ const wrap=document.createElement('div');wrap.className='msg-wrap';
+ if(!mine){const sender=document.createElement('div');sender.className='sender';sender.textContent=senderName;wrap.appendChild(sender);}
+ const bubble=document.createElement('div');bubble.className='bubble';
+ const media=m.text.match(/^\((사진|통화|이모티콘|파일)\)\s*(.*)$/s);
+ if(media){
+  const card=document.createElement('div');card.className='media-card';
+  const icon=document.createElement('div');icon.className='media-icon';icon.textContent=({사진:'▧',통화:'☎',이모티콘:'☺',파일:'▤'})[media[1]];
+  const label=document.createElement('div');label.className='media-label';label.textContent=media[1];
+  const desc=document.createElement('div');desc.textContent=media[2]||'첨부 항목';
+  card.append(icon,label,desc);bubble.appendChild(card);
+ }else if(m.rawAlert){
+  bubble.textContent=m.text;
+ }else{
+  const parts=m.text.match(/^(.*?)\s*\(([^()]*(?:\([^)]*\)[^()]*)*)\)$/s);
+  if(parts){bubble.append(document.createTextNode(parts[1].trim()));const tr=document.createElement('span');tr.className='trans';tr.textContent=parts[2];bubble.appendChild(tr);}
+  else bubble.textContent=m.text;
+ }
+ wrap.appendChild(bubble);
+ if(m.time){const time=document.createElement('div');time.className='time';time.textContent=m.time;wrap.appendChild(time);}
+ row.appendChild(wrap);
+ if(mine){const av=document.createElement('div');av.className='msg-avatar';av.textContent='마';row.appendChild(av);}
+ content.appendChild(row);
+}
+function openRoom(name){
+ const r=findRoom(name);if(!r)return;
+ currentRoom=r;
+ topbar.classList.add('in-chat');
+ content.className='content in-chat';
+ searchBox.classList.add('hidden');
+ chatFilterBar.classList.add('hidden');
+ searchToggle.classList.add('hidden');
+ moreBtn.classList.add('hidden');
+ title.innerHTML='';
+ const back=document.createElement('button');back.className='back';back.textContent='‹';back.onclick=()=>{currentRoom=null;renderTab(currentTab);};
+ const head=document.createElement('div');head.className='chathead';
+ const info=document.createElement('div');info.style.minWidth='0';info.innerHTML='<div class="headtitle"></div><div class="headsub"></div>';
+ const displayTitle=normalizeRoomTitle(r.name);
+ info.querySelector('.headtitle').textContent=displayTitle;
+ info.querySelector('.headsub').textContent=r.notification?'알림 기록':'메신저 대화';
+ head.appendChild(info);title.append(back,head);
+ content.innerHTML='';
+ const area=document.createElement('div');area.className='chat-area';
+ content.appendChild(area);
+ const original=content;content=area;
+ r.messages.forEach(m=>renderMessage(m,r));
+ content=original;
+ if(!r.messages.length)area.innerHTML='<div class="empty">대화 기록이 없습니다.</div>';
+ document.getElementById('bottomnav').classList.add('hidden');
+}
+function renderTab(tab){
+ if(tab!=='friends'&&tab!=='chats')return;
+ currentTab=tab;currentRoom=null;closeProfile();
+ topbar.classList.remove('in-chat');
+ content.className='content';
+ searchToggle.classList.remove('hidden');
+ moreBtn.classList.remove('hidden');
+ chatFilterBar.classList.toggle('hidden',tab!=='chats');
+ document.getElementById('bottomnav').classList.remove('hidden');
+ document.querySelectorAll('.navitem[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ if(tab==='friends')renderFriends();
+ else if(tab==='chats')renderChats();
+}
+filterChips.forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  currentChatGroup=btn.dataset.chatGroup;
+  if(currentTab==='chats')renderChats();
+ });
+});
+document.querySelectorAll('.navitem[data-tab]').forEach(b=>b.addEventListener('click',()=>renderTab(b.dataset.tab)));
+searchToggle.onclick=()=>{searchBox.classList.toggle('hidden');if(!searchBox.classList.contains('hidden'))searchInput.focus();};
+searchInput.addEventListener('input',applySearchFilter);
+moreBtn.onclick=()=>{searchBox.classList.toggle('hidden');};
+renderTab('friends');
+</script>
+</body>
+</html>
